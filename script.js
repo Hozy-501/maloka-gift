@@ -24,7 +24,7 @@
   /* ---------------- بدائل الصور الناقصة ---------------- */
   $$('img[data-asset]').forEach(function (img) {
     function markMissing() {
-      var holder = img.closest('.char__panel, .chat-frame');
+      var holder = img.closest('.scene-frame, .chat-frame');
       if (holder) holder.classList.add('is-missing');
     }
     img.addEventListener('error', markMissing);
