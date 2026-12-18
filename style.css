@@ -815,24 +815,6 @@ img { max-width: 100%; }
   50% { opacity: .55; }
 }
 
-/* إيموجي يطير فوق صورة المحادثة */
-.emoji-float {
-  position: absolute;
-  z-index: 6;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(2px 3px 0 rgba(11, 11, 11, .35));
-  animation: emojiFloat 1.05s ease-out forwards;
-}
-@keyframes emojiFloat {
-  0% { opacity: 0; translate: 0 0; scale: .4; rotate: 0deg; }
-  18% { opacity: 1; scale: 1.18; }
-  100% { opacity: 0; translate: var(--dx, 0px) -96px; scale: .9; rotate: var(--rot, 14deg); }
-}
-
 /* =========================================================
    شهادة التقدير
    ========================================================= */
@@ -975,7 +957,6 @@ img { max-width: 100%; }
   box-shadow: 10px 10px 0 var(--ink), 16px 16px 0 var(--red);
   padding: 10px;
   transform: rotate(.7deg);
-  cursor: pointer;
 }
 .chat-frame > img[data-asset] {
   display: block;
@@ -984,42 +965,6 @@ img { max-width: 100%; }
   height: auto;
   max-height: 72vh;
   object-fit: contain;
-}
-.chat-frame .chat-sticker {
-  position: absolute;
-  width: clamp(54px, 7vw, 76px);
-  height: auto;
-  max-height: none;
-  aspect-ratio: 1 / 1;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(3px 4px 0 rgba(11, 11, 11, .35));
-  z-index: 3;
-  will-change: translate;
-}
-.chat-sticker--1 {
-  top: -30px;
-  left: -20px;
-  rotate: -8deg;
-  animation: stickerBob 3.4s ease-in-out infinite;
-}
-.chat-sticker--2 {
-  right: -18px;
-  bottom: -26px;
-  rotate: 7deg;
-  animation: stickerBob 3.9s ease-in-out .7s infinite;
-}
-.chat-frame.is-pop { animation: chatPop .45s ease; }
-@keyframes chatPop {
-  0%, 100% { scale: 1; }
-  45% { scale: 1.018; }
-}
-@keyframes stickerBob {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -7px; }
 }
 .chat-fallback {
   display: none;
@@ -1035,51 +980,6 @@ img { max-width: 100%; }
 .chat-fallback__icon { font-size: 2.4rem; line-height: 1; }
 .chat-frame.is-missing img { display: none; }
 .chat-frame.is-missing .chat-fallback { display: grid; }
-
-.reactions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  margin-top: 26px;
-}
-.reaction {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  background: #fff;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  box-shadow: 3px 3px 0 var(--ink);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: .93rem;
-  line-height: 1.4;
-  color: var(--ink);
-  cursor: pointer;
-  transition: transform .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;
-}
-.reaction img { width: 30px; height: 30px; display: block; object-fit: contain; }
-.reaction:hover { transform: translateY(-3px) rotate(-2deg); }
-.reaction:active { transform: translateY(1px) scale(.97); }
-.reaction:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
-.reaction.is-on { background: var(--red); color: var(--paper); }
-.reaction.is-on img { animation: reactionPop .36s ease; }
-@keyframes reactionPop {
-  0% { scale: 1; rotate: 0deg; }
-  45% { scale: 1.38; rotate: -14deg; }
-  100% { scale: 1; rotate: 0deg; }
-}
-.reactions__hint {
-  flex-basis: 100%;
-  margin-top: 2px;
-  text-align: center;
-  font-size: .8rem;
-  font-weight: 500;
-  color: #777164;
-}
 
 .moments__caption {
   margin: 28px auto 0;
@@ -1109,13 +1009,12 @@ img { max-width: 100%; }
   margin: 0;
   background: #fff;
   border: 4px solid var(--ink);
-  padding: 22px 24px 36px;
+  padding: 22px 24px 24px;
   font-size: clamp(1.02rem, 2.2vw, 1.14rem);
   font-weight: 600;
   line-height: 1.95;
   box-shadow: 6px 6px 0 var(--ink);
   transform: rotate(-.8deg);
-  cursor: pointer;
 }
 .bubble::before {
   content: "";
@@ -1134,38 +1033,6 @@ img { max-width: 100%; }
   box-shadow: 6px 6px 0 var(--ink);
 }
 .bubble--red::before { background: var(--paper); }
-.bubble__emoji {
-  position: absolute;
-  bottom: -17px;
-  inset-inline-end: 16px;
-  width: 46px;
-  height: 46px;
-  padding: 3px;
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--ink);
-  object-fit: contain;
-  rotate: 7deg;
-  animation: stickerBob 3.6s ease-in-out infinite;
-  transition: scale .18s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-.bubble:nth-child(even) .bubble__emoji {
-  inset-inline-end: auto;
-  inset-inline-start: 16px;
-  rotate: -7deg;
-  animation-delay: .8s;
-}
-.bubble:nth-child(3n) .bubble__emoji { animation-delay: 1.5s; }
-.bubble:hover .bubble__emoji { scale: 1.14; }
-.bubble--red .bubble__emoji { background: var(--paper-3); }
-.bubble.is-pop { animation: bubblePop .4s ease; }
-@keyframes bubblePop {
-  0%, 100% { scale: 1; }
-  45% { scale: 1.03; }
-}
 
 /* =========================================================
    المفاجأة (البوكس + بطاقة نيترو)
@@ -1501,9 +1368,6 @@ img { max-width: 100%; }
   .lyrics__top { justify-content: center; text-align: center; }
   .lyrics__list { max-height: 250px; }
   .lyric-line { padding: 8px 10px 8px 12px; }
-  .reactions__hint { font-size: .76rem; }
-  .chat-sticker--1 { top: -22px; left: -12px; }
-  .chat-sticker--2 { right: -10px; bottom: -20px; }
   .chat-frame { transform: none; box-shadow: 7px 7px 0 var(--ink), 12px 12px 0 var(--red); }
   .cred { grid-template-columns: minmax(0, 1fr) auto; }
   .cred__label { grid-column: 1 / -1; }
