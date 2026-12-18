@@ -24,7 +24,11 @@
   /* ---------------- بدائل الصور الناقصة ---------------- */
   $$('img[data-asset]').forEach(function (img) {
     function markMissing() {
-      var holder = img.closest('.scene-frame, .chat-frame');
+      if (img.classList.contains('hero__gif')) {
+        img.classList.add('is-missing');
+        return;
+      }
+      var holder = img.closest('.chat-frame');
       if (holder) holder.classList.add('is-missing');
     }
     img.addEventListener('error', markMissing);
