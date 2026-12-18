@@ -437,6 +437,38 @@ img { max-width: 100%; }
 }
 .signature span { font-family: var(--font-title); font-weight: 400; font-size: 1.25em; }
 
+/* ملصقات المانغا */
+.sticker {
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.sticker--letter {
+  position: absolute;
+  top: -34px;
+  inset-inline-end: -26px;
+  width: clamp(84px, 14vw, 128px);
+  transform: rotate(8deg);
+  filter: drop-shadow(4px 4px 0 rgba(11, 11, 11, .28));
+  z-index: 2;
+}
+.sticker--bubble {
+  float: inline-end;
+  width: clamp(58px, 9vw, 84px);
+  margin: 6px 10px 2px;
+  transform: rotate(-4deg);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.sticker--gift {
+  width: clamp(130px, 24vw, 190px);
+  margin: 0 auto 26px;
+  border: 4px solid var(--paper);
+  box-shadow: 6px 6px 0 var(--red);
+  transform: rotate(-2deg);
+}
+
 /* =========================================================
    أغنية الهدية (مشغّل + كلمات متزامنة)
    ========================================================= */
@@ -471,6 +503,38 @@ img { max-width: 100%; }
   font-size: clamp(.98rem, 2.2vw, 1.1rem);
   font-weight: 500;
   line-height: 2;
+}
+
+/* تنبيه السماعات */
+.headphone-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto clamp(22px, 3.4vw, 34px);
+  background: var(--ink);
+  color: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--red);
+  padding: 8px 18px 10px;
+  font-weight: 600;
+  font-size: clamp(.92rem, 2.2vw, 1.02rem);
+  line-height: 1.8;
+  transform: rotate(-.8deg);
+  text-align: center;
+}
+.headphone-note__icon {
+  font-size: 1.5em;
+  line-height: 1;
+  animation: headphoneNudge 2.4s ease-in-out infinite;
+}
+@keyframes headphoneNudge {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(-12deg); }
+  20% { transform: rotate(10deg); }
+  30% { transform: rotate(0); }
 }
 
 .song-card {
@@ -644,6 +708,7 @@ img { max-width: 100%; }
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
+  direction: ltr;
 }
 .song-card__time {
   font-family: var(--font-body);
@@ -990,6 +1055,44 @@ img { max-width: 100%; }
   line-height: 2;
 }
 
+/* شريط صور بولارويد */
+.moments__strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(16px, 3.4vw, 30px);
+  margin-top: clamp(30px, 5vw, 46px);
+}
+.polaroid {
+  margin: 0;
+  width: clamp(150px, 27vw, 220px);
+  background: var(--paper-3);
+  border: 4px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink), 11px 11px 0 var(--red);
+  padding: 10px 10px 0;
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 3px solid var(--ink);
+  filter: contrast(1.06);
+}
+.polaroid figcaption {
+  font-family: var(--font-title);
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  line-height: 1.6;
+  text-align: center;
+  padding: 6px 2px 8px;
+}
+.polaroid--tilt-l { transform: rotate(-2.6deg); }
+.polaroid--tilt-r { transform: rotate(2.2deg); }
+.polaroid--tilt-l2 { transform: rotate(-1.4deg); }
+.polaroid:hover { position: relative; z-index: 3; transform: rotate(0) translateY(-4px); }
+
 /* =========================================================
    الكلام الغزلي
    ========================================================= */
@@ -1015,6 +1118,7 @@ img { max-width: 100%; }
   line-height: 1.95;
   box-shadow: 6px 6px 0 var(--ink);
   transform: rotate(-.8deg);
+  overflow: hidden;
 }
 .bubble::before {
   content: "";
@@ -1356,6 +1460,9 @@ img { max-width: 100%; }
   .hero__title { padding-top: 0; }
   .hero { padding-bottom: 52px; }
   .hero__scroll { bottom: 6px; font-size: .76rem; }
+  .sticker--letter { inset-inline-end: 2px; top: -26px; width: 78px; }
+  .sticker--gift { width: clamp(120px, 34vw, 150px); }
+  .polaroid { width: clamp(142px, 42vw, 180px); }
   .panel--paper { transform: none; box-shadow: 8px 8px 0 var(--ink), 13px 13px 0 var(--red); }
   .certificate { transform: none; box-shadow: 9px 9px 0 var(--red); }
   .certificate__meta { justify-content: center; text-align: center; }
