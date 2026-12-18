@@ -30,6 +30,8 @@
       }
       var holder = img.closest('.chat-frame');
       if (holder) holder.classList.add('is-missing');
+      var cover = img.closest('.song-card__cover');
+      if (cover) cover.classList.add('is-missing');
     }
     img.addEventListener('error', markMissing);
     img.addEventListener('load', function () {
@@ -325,5 +327,404 @@
   }
 
   if (giftBox) giftBox.addEventListener('click', openGift);
+
+  /* ---------------- إيموجي البليتش: ستيكرات + تفاعلات ---------------- */
+  var chatFrame = $('#chatFrame');
+  var EMOJI_SRC = {
+    'yoruichi-grin': 'assets/emojis/yoruichi-grin.svg',
+    'yoruichi-cat': 'assets/emojis/yoruichi-cat.svg',
+    'soifon-blush': 'assets/emojis/soifon-blush.svg',
+    'soifon-bee': 'assets/emojis/soifon-bee.svg'
+  };
+  var EMOJI_KEYS = Object.keys(EMOJI_SRC);
+
+  function floatEmoji(emoji, xPct, yPct) {
+    if (!chatFrame || reduceMotion) return;
+    var img = document.createElement('img');
+    img.className = 'emoji-float';
+    img.src = EMOJI_SRC[emoji] || EMOJI_SRC[EMOJI_KEYS[0]];
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.style.left = (xPct == null ? 50 : xPct) + '%';
+    img.style.top = (yPct == null ? 55 : yPct) + '%';
+    img.style.setProperty('--dx', ((Math.random() * 2 - 1) * 48).toFixed(0) + 'px');
+    img.style.setProperty('--rot', ((Math.random() * 2 - 1) * 28).toFixed(0) + 'deg');
+    chatFrame.appendChild(img);
+    setTimeout(function () {
+      if (img.parentNode) img.parentNode.removeChild(img);
+    }, 1150);
+  }
+
+  function popOnce(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  if (chatFrame) {
+    chatFrame.addEventListener('click', function () {
+      popOnce(chatFrame, 'is-pop');
+      for (var i = 0; i < 4; i++) {
+        (function (n) {
+          setTimeout(function () {
+            floatEmoji(EMOJI_KEYS[(Math.random() * EMOJI_KEYS.length) | 0],
+              12 + Math.random() * 76, 28 + Math.random() * 56);
+          }, n * 85);
+        })(i);
+      }
+    });
+  }
+
+  $$('.reaction').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var on = !btn.classList.contains('is-on');
+      var base = parseInt(btn.getAttribute('data-base'), 10) || 0;
+      var countEl = $('.reaction__count', btn);
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (countEl) countEl.textContent = String(base + (on ? 1 : 0));
+      if (on) {
+        var emoji = btn.getAttribute('data-emoji');
+        var img = $('img', btn);
+        if (img) {
+          img.style.animation = 'none';
+          void img.offsetWidth;
+          img.style.animation = '';
+        }
+        floatEmoji(emoji, 50, 55);
+        popOnce(chatFrame, 'is-pop');
+      }
+    });
+  });
+
+  $$('.bubble').forEach(function (bubble) {
+    bubble.addEventListener('click', function () {
+      popOnce(bubble, 'is-pop');
+      toast(bubble.getAttribute('data-emoji') === 'soifon-bee' ? 'سوي فون تنطنط 🐝' : 'يوريتشي وسوي فون يباركون 🤍');
+    });
+  });
+
+  /* ---------------- أغنية الهدية: كلمات كاريوكي متزامنة ---------------- */
+  (function initSong() {
+    var audioEl = audio;
+    var card = $('#songCard');
+    if (!audioEl || !card) return;
+
+    var playBtn = $('#songPlay');
+    var playLabel = $('#songPlayLabel');
+    var nowEl = $('#songNow');
+    var lyricsBtn = $('#lyricsBtn');
+    var lyricsPanel = $('#lyricsPanel');
+    var lyricsList = $('#lyricsList');
+    var lyricsFallback = $('#lyricsFallback');
+    var seek = $('#songSeek');
+    var timeEl = $('#songTime');
+    var durEl = $('#songDur');
+    var errEl = $('#songError');
+
+    var data = window.SONG_LYRICS || null;
+    var lines = data && data.lines && data.lines.length ? data.lines : [];
+    var lineEls = [];
+    var wordEls = [];
+    var wordStarts = [];
+    var lyricsReady = false;
+    var audioReady = false;
+    var started = false;
+
+    /* بناء أسطر الكلمات من البيانات */
+    if (lines.length && lyricsList) {
+      lines.forEach(function (line, idx) {
+        var li = document.createElement('li');
+        li.className = 'lyric-line';
+        var words = line.w || [];
+        var wEls = [];
+        words.forEach(function (w, wi) {
+          var span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = w[0];
+          li.appendChild(span);
+          if (wi < words.length - 1) li.appendChild(document.createTextNode(' '));
+          wEls.push(span);
+        });
+        lyricsList.appendChild(li);
+        lineEls.push(li);
+        wordEls.push(wEls);
+        wordStarts.push(words.map(function (w) { return w[1]; }));
+        li.addEventListener('click', function () { seekToLine(idx); });
+      });
+      lyricsReady = true;
+      if (lyricsFallback) lyricsFallback.hidden = true;
+    } else {
+      if (lyricsList) lyricsList.hidden = true;
+      if (lyricsFallback) lyricsFallback.hidden = false;
+      if (lyricsBtn) { lyricsBtn.disabled = true; lyricsBtn.setAttribute('aria-expanded', 'true'); }
+    }
+
+    /* ---- حالة الكلمات ---- */
+    var activeIdx = -2;
+    var fullUntil = -2;
+    var curWordCount = -1;
+    var nowWordEl = null;
+
+    function findState(tMs) {
+      var active = -1;
+      var lastPast = -1;
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].e <= tMs) lastPast = i;
+        if (active < 0 && lines[i].s <= tMs && tMs < lines[i].e) active = i;
+      }
+      return { active: active, fullUntil: active >= 0 ? active - 1 : lastPast };
+    }
+
+    function countWords(i, tMs) {
+      var starts = wordStarts[i] || [];
+      var n = 0;
+      for (var k = 0; k < starts.length; k++) {
+        if (starts[k] <= tMs) n++;
+        else break;
+      }
+      return n;
+    }
+
+    function scrollToLine(idx) {
+      if (!lyricsList || !lyricsPanel || lyricsPanel.hidden) return;
+      var li = lineEls[idx];
+      if (!li) return;
+      var top = li.offsetTop - lyricsList.clientHeight / 2 + li.offsetHeight / 2;
+      if (top < 0) top = 0;
+      try {
+        lyricsList.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      } catch (e) {
+        lyricsList.scrollTop = top;
+      }
+    }
+
+    function renderLyrics(tMs, forceScroll) {
+      if (!lyricsReady) return;
+      var st = findState(tMs);
+      if (st.active !== activeIdx || st.fullUntil !== fullUntil) {
+        if (nowWordEl) { nowWordEl.classList.remove('is-now'); nowWordEl = null; }
+        for (var i = 0; i < lineEls.length; i++) {
+          var li = lineEls[i];
+          var isPast = i <= st.fullUntil;
+          var isActive = i === st.active;
+          li.classList.toggle('is-past', isPast && !isActive);
+          li.classList.toggle('is-active', isActive);
+          if (isActive) li.setAttribute('aria-current', 'true');
+          else li.removeAttribute('aria-current');
+          var ws = wordEls[i];
+          var k;
+          if (isPast) {
+            for (k = 0; k < ws.length; k++) ws[k].classList.add('is-sung');
+          } else if (!isActive) {
+            for (k = 0; k < ws.length; k++) ws[k].classList.remove('is-sung');
+          }
+        }
+        var changedLine = st.active !== activeIdx;
+        activeIdx = st.active;
+        fullUntil = st.fullUntil;
+        curWordCount = -1;
+        if (activeIdx >= 0) {
+          var activeWordEls = wordEls[activeIdx];
+          for (var z = 0; z < activeWordEls.length; z++) activeWordEls[z].classList.remove('is-sung');
+          if (changedLine || forceScroll) scrollToLine(activeIdx);
+        }
+      }
+      if (st.active >= 0) {
+        var n = countWords(st.active, tMs);
+        if (n !== curWordCount) {
+          var ws2 = wordEls[st.active];
+          var a;
+          if (n > curWordCount) {
+            for (a = Math.max(0, curWordCount); a < n; a++) ws2[a].classList.add('is-sung');
+          } else {
+            for (a = n; a < curWordCount; a++) ws2[a].classList.remove('is-sung');
+          }
+          if (nowWordEl) nowWordEl.classList.remove('is-now');
+          nowWordEl = n > 0 ? ws2[n - 1] : null;
+          if (nowWordEl) nowWordEl.classList.add('is-now');
+          curWordCount = n;
+        }
+      } else {
+        if (nowWordEl) { nowWordEl.classList.remove('is-now'); nowWordEl = null; }
+        curWordCount = 0;
+      }
+    }
+
+    /* ---- الوقت وشريط التقدّم ---- */
+    var draggingSeek = false;
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      sec = Math.floor(sec);
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function getDuration() {
+      var dur = audioEl.duration;
+      if (isFinite(dur) && dur > 0) return dur;
+      if (data && data.duration) return data.duration / 1000;
+      return 182;
+    }
+    function paintSeek(pct) {
+      if (seek) seek.style.setProperty('--pct', Math.max(0, Math.min(100, pct)) + '%');
+    }
+    function updateProgress() {
+      var dur = getDuration();
+      var cur = Math.min(Math.max(audioEl.currentTime || 0, 0), dur);
+      if (timeEl) timeEl.textContent = fmtTime(cur);
+      if (durEl) durEl.textContent = fmtTime(dur);
+      if (!draggingSeek && seek) {
+        if (Math.abs(parseFloat(seek.max) - dur) > 0.25) seek.max = String(dur);
+        seek.value = String(cur);
+        paintSeek((cur / dur) * 100);
+      }
+    }
+    paintSeek(0);
+
+    function seekToLine(idx) {
+      var line = lines[idx];
+      if (!line) return;
+      var target = Math.max(0, (line.s + 30) / 1000);
+      try { audioEl.currentTime = target; } catch (e) {}
+      renderLyrics(target * 1000, true);
+      updateProgress();
+      if (audioEl.paused) {
+        var p = audioEl.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+
+    /* ---- حلقة الرسم (rAF) مع الصوت ---- */
+    var songRaf = null;
+    function songFrame() {
+      if (audioEl.paused) { songRaf = null; return; }
+      var t = audioEl.currentTime || 0;
+      renderLyrics(t * 1000, false);
+      updateProgress();
+      songRaf = requestAnimationFrame(songFrame);
+    }
+    function startLoop() {
+      if (songRaf == null) songRaf = requestAnimationFrame(songFrame);
+    }
+    function stopLoop() {
+      if (songRaf != null) { cancelAnimationFrame(songRaf); songRaf = null; }
+    }
+
+    /* ---- تزامن واجهة المشغّل ---- */
+    function syncPlayingUI(playing) {
+      card.classList.toggle('is-playing', playing);
+      if (playBtn) {
+        playBtn.disabled = !audioReady;
+        playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        playBtn.setAttribute('aria-label', playing ? 'إيقاف الأغنية مؤقتًا' : 'تشغيل الأغنية');
+      }
+      if (playLabel) playLabel.textContent = playing ? 'إيقاف مؤقت' : 'شغّلي الأغنية';
+      if (nowEl) {
+        if (!audioReady) nowEl.textContent = 'جاهزة للتشغيل';
+        else if (playing) nowEl.textContent = 'تشتغل الحين… استمتعي';
+        else nowEl.textContent = started ? 'موقفة مؤقتًا' : 'جاهزة للتشغيل';
+      }
+      setMusicState(playing);
+    }
+
+    function onReady() {
+      if (audioReady) return;
+      audioReady = true;
+      if (playBtn) playBtn.disabled = false;
+      if (seek) seek.disabled = false;
+      if (errEl) errEl.hidden = true;
+      updateProgress();
+      renderLyrics((audioEl.currentTime || 0) * 1000, true);
+      syncPlayingUI(!audioEl.paused);
+    }
+    audioEl.addEventListener('loadedmetadata', onReady);
+    audioEl.addEventListener('durationchange', onReady);
+    audioEl.addEventListener('canplay', onReady);
+    if (audioEl.readyState >= 1) onReady();
+
+    audioEl.addEventListener('play', function () {
+      started = true;
+      syncPlayingUI(true);
+      startLoop();
+    });
+    audioEl.addEventListener('pause', function () {
+      syncPlayingUI(false);
+      stopLoop();
+      renderLyrics((audioEl.currentTime || 0) * 1000, false);
+      updateProgress();
+    });
+    audioEl.addEventListener('seeked', function () {
+      renderLyrics((audioEl.currentTime || 0) * 1000, false);
+      updateProgress();
+    });
+    audioEl.addEventListener('error', function () {
+      card.classList.remove('is-playing');
+      if (errEl) errEl.hidden = false;
+      if (nowEl) nowEl.textContent = 'الصوت مو متاح';
+      if (playBtn) playBtn.disabled = true;
+      if (seek) seek.disabled = true;
+      stopLoop();
+    });
+
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        if (audioEl.paused) {
+          var p = audioEl.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              toast('ما قدرنا نشغّل الأغنية… جرّبي مرة ثانية');
+            });
+          }
+        } else {
+          audioEl.pause();
+        }
+      });
+    }
+
+    if (seek) {
+      seek.max = String(getDuration());
+      seek.addEventListener('input', function () {
+        draggingSeek = true;
+        var dur = parseFloat(seek.max) || getDuration();
+        var val = Math.max(0, Math.min(parseFloat(seek.value) || 0, dur));
+        if (timeEl) timeEl.textContent = fmtTime(val);
+        paintSeek((val / dur) * 100);
+        try { audioEl.currentTime = val; } catch (e) {}
+        renderLyrics(val * 1000, false);
+      });
+      var endDrag = function () {
+        if (!draggingSeek) return;
+        draggingSeek = false;
+        updateProgress();
+      };
+      seek.addEventListener('change', endDrag);
+      seek.addEventListener('pointerup', endDrag);
+      seek.addEventListener('touchend', endDrag);
+    }
+
+    if (lyricsBtn && lyricsPanel) {
+      lyricsBtn.addEventListener('click', function () {
+        var expanded = lyricsBtn.getAttribute('aria-expanded') === 'true';
+        var next = !expanded;
+        lyricsBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        lyricsPanel.hidden = !next;
+        if (next) {
+          renderLyrics((audioEl.currentTime || 0) * 1000, true);
+          if (activeIdx >= 0) scrollToLine(activeIdx);
+        }
+      });
+    }
+
+    /* الحالة الأولية */
+    updateProgress();
+    syncPlayingUI(!audioEl.paused);
+    if (!audioEl.paused) {
+      started = true;
+      startLoop();
+    }
+  })();
 
 })();

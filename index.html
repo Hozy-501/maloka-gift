@@ -145,12 +145,70 @@
           <h2 class="section__title">قبل أي شي…</h2>
           <div class="letter__body">
             <p>مَلْوكه،</p>
-            <p>قبل أي شيء، أبي أقول لك شي وقلبي كله ثقة فيه: <strong>النتيجة ما تنقص منك ولا شعرة</strong>. تعبك، سهرك، وخوفك قبل الامتحان… كلها خطوات محفوظة، وما راحتش هدر.</p>
+            <p>قبل أي شيء، أبي أقول لك شي وقلبي كله ثقة فيه: <strong>النتيجة ما تنقص منك ولا شعرة</strong>. تعبك، سهرك، وخوفك قبل الاختبار… كلها خطوات محفوظة، وما راحت هباءً مهدورًا.</p>
             <p>مو كل بطل يربح من أول جولة. فيه أبطال يحتاجون جولة ثانية عشان يورّون الناس وش يقدرون يسوون، وأنا متأكد إنك منهم.</p>
             <p>وأنتِ أصلاً منجزة بدون أي نتيجة: قلبك الطيب، ضحكتك، وطريقتك مع الناس… هذي أشياء ما تنقاس بدرجة.</p>
             <p>اليوم حبيت أقول لك: مجهودك يستاهل، وأنتِ تستاهلين أكثر. فخذي هذي الهدية الصغيرة، وابتسمي شوي… لأن ابتسامتك أحلى من أي نتيجة.</p>
           </div>
           <p class="signature">— من صديقك، <span>Hozy هــوزي</span></p>
+        </article>
+      </section>
+
+      <!-- ====== أغنية الهدية ====== -->
+      <section id="song" class="section song" aria-labelledby="songTitle">
+        <div class="song__head reveal-up">
+          <span class="song__kicker"><span aria-hidden="true">♪</span> على مسامعك</span>
+          <h2 id="songTitle" class="section__title section__title--center">أغنية تذكّرني فيك</h2>
+          <p class="song__sub">«This December» لـ Ricky Montgomery — شغّليها وخلّي الكلمات تنكتب مع صوت المغني.</p>
+        </div>
+
+        <article class="song-card reveal-up" id="songCard">
+          <div class="song-card__main">
+            <div class="song-card__cover" id="songCover">
+              <span class="song-card__disc" aria-hidden="true"></span>
+              <img data-asset src="assets/cover.jpg" alt="غلاف أغنية This December من ألبوم Montgomery Ricky — Ricky Montgomery" width="500" height="500">
+              <div class="song-card__coverfallback" aria-hidden="true"><span>♪</span></div>
+            </div>
+
+            <div class="song-card__info">
+              <p class="song-card__eyebrow">
+                <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span id="songNow">جاهزة للتشغيل</span>
+              </p>
+              <h3 class="song-card__title" dir="ltr" lang="en">This December</h3>
+              <p class="song-card__artist" dir="ltr" lang="en">Ricky Montgomery</p>
+
+              <div class="song-card__controls">
+                <button id="songPlay" class="song-play" type="button" aria-pressed="false" aria-label="تشغيل الأغنية" disabled>
+                  <span class="song-play__icon" aria-hidden="true">
+                    <svg class="ico-play" viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                    <svg class="ico-pause" viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+                  </span>
+                  <span id="songPlayLabel">شغّلي الأغنية</span>
+                </button>
+                <button id="lyricsBtn" class="lyrics-btn" type="button" aria-expanded="true" aria-controls="lyricsPanel">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16M4 11h10M4 16h13M4 20h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  الكلمات
+                </button>
+              </div>
+
+              <div class="song-card__timeline">
+                <span id="songTime" class="song-card__time" dir="ltr">0:00</span>
+                <input id="songSeek" class="song-seek" type="range" dir="ltr" min="0" max="182" step="0.1" value="0" aria-label="موضع تشغيل الأغنية">
+                <span id="songDur" class="song-card__time" dir="ltr">3:02</span>
+              </div>
+              <p id="songError" class="song-card__error" hidden>الصوت ما اشتغل… جرّبي تحدّثين الصفحة.</p>
+            </div>
+          </div>
+
+          <div id="lyricsPanel" class="lyrics">
+            <div class="lyrics__top">
+              <span class="lyrics__badge"><span class="lyrics__dot" aria-hidden="true"></span> كاريوكي متزامن</span>
+              <span class="lyrics__hint">الكلمات تنكتب مع الغناء… واضغطي على أي سطر يودّيك له</span>
+            </div>
+            <ol id="lyricsList" class="lyrics__list" dir="ltr" lang="en" aria-label="كلمات أغنية This December"></ol>
+            <p id="lyricsFallback" class="lyrics__note" hidden>الكلمات بتنزل مع الصوت…</p>
+          </div>
         </article>
       </section>
 
@@ -161,7 +219,8 @@
             <span>مجهود<br>يستاهل</span>
           </div>
           <p class="certificate__small">هيئة قلوب المانغا تشهد بأن</p>
-          <h2 class="certificate__name">ملاك <span>«مَلْوكه»</span></h2>
+          <h2 class="certificate__name"><i class="certificate__bar" aria-hidden="true"></i>ملاك <span>«مَلْوكه»</span></h2>
+          <p class="certificate__why">هذي شهادة مني… لأنكِ <bdi dir="ltr">Webber</bdi></p>
           <p class="certificate__text">قد أثبتت أن الاجتهاد مو بس نتيجة… الاجتهاد موقف. ورغم كل شي، ظلت تحاول. لذلك تُمنح هذه الشهادة مع كل الحب.</p>
           <div class="certificate__meta">
             <span>التوقيع: <b>Hozy هــوزي</b></span>
@@ -174,14 +233,33 @@
       <section id="moments" class="section moments">
         <div class="moments__wrap">
           <div class="bubble-title reveal-up">«أول رسالة هزّت قلبي»</div>
-          <figure class="chat-frame reveal-up">
+          <figure class="chat-frame reveal-up" id="chatFrame">
             <img data-asset src="assets/chat.png" alt="صورة أول محادثة بيننا">
             <div class="chat-fallback" aria-hidden="true">
               <span class="chat-fallback__icon">💬</span>
               <span>صورة المحادثة بتنضاف هنا</span>
             </div>
+            <img class="chat-sticker chat-sticker--1" src="assets/emojis/yoruichi-cat.svg" alt="" width="74" height="74" aria-hidden="true">
+            <img class="chat-sticker chat-sticker--2" src="assets/emojis/soifon-blush.svg" alt="" width="78" height="78" aria-hidden="true">
           </figure>
-          <p class="moments__caption reveal-up">هذي أول رسالة حسّيت فيها إن صداقتنا شي ثاني… خليتها هنا عشان تبقى.</p>
+
+          <div class="reactions reveal-up" role="group" aria-label="تفاعلات البليتش على المحادثة">
+            <button class="reaction" type="button" data-emoji="yoruichi-grin" data-base="7" aria-pressed="false" aria-label="تفاعل: يوريتشي تضحك">
+              <img src="assets/emojis/yoruichi-grin.svg" alt="" width="30" height="30"><span class="reaction__count">7</span>
+            </button>
+            <button class="reaction" type="button" data-emoji="soifon-blush" data-base="1" aria-pressed="false" aria-label="تفاعل: سوي فون مستحية">
+              <img src="assets/emojis/soifon-blush.svg" alt="" width="30" height="30"><span class="reaction__count">1</span>
+            </button>
+            <button class="reaction" type="button" data-emoji="yoruichi-cat" data-base="3" aria-pressed="false" aria-label="تفاعل: يوريتشي بقطة">
+              <img src="assets/emojis/yoruichi-cat.svg" alt="" width="30" height="30"><span class="reaction__count">3</span>
+            </button>
+            <button class="reaction" type="button" data-emoji="soifon-bee" data-base="2" aria-pressed="false" aria-label="تفاعل: نحلة سوي فون">
+              <img src="assets/emojis/soifon-bee.svg" alt="" width="30" height="30"><span class="reaction__count">2</span>
+            </button>
+            <span class="reactions__hint">اضغطي على الإيموجي أو الصورة</span>
+          </div>
+
+          <p class="moments__caption reveal-up">هذي أول رسالة حسّيت فيها إن إخوتنا شي ثاني… خليتها هنا عشان تبقى.</p>
         </div>
       </section>
 
@@ -189,12 +267,12 @@
       <section id="flirt" class="section flirt">
         <h2 class="section__title section__title--center">وكلام… يخلّيك تستحين</h2>
         <div class="flirt__grid">
-          <blockquote class="bubble reveal-up">«ما أدري وش أحلى: ضحكتك، ولا إنك أصلاً موجودة.»</blockquote>
-          <blockquote class="bubble reveal-up">«لو كانت النتائج تنقي، أنتِ أول وحدة تنجح بدون منافسة.»</blockquote>
-          <blockquote class="bubble reveal-up">«كل ما أفتح الشات أتمنى أول رسالة تكون منك… لا تعلمين أحد.»</blockquote>
-          <blockquote class="bubble reveal-up">«قلبك أكبر من أي درجة، وأحلى من أي يوم.»</blockquote>
-          <blockquote class="bubble reveal-up">«فيه ناس وجودهم يكفي يعدّل المزاج… وأنتِ أولهم.»</blockquote>
-          <blockquote class="bubble bubble--red reveal-up">«أبي أقول لك سر: أنتِ أحلى شي في يومي، بس لا تخبرين أحد.»</blockquote>
+          <blockquote class="bubble reveal-up" data-emoji="yoruichi-grin">«ما أدري وش أحلى: ضحكتك، ولا إنك أصلاً موجودة.»<img class="bubble__emoji" src="assets/emojis/yoruichi-grin.svg" alt="" width="44" height="44" aria-hidden="true"></blockquote>
+          <blockquote class="bubble reveal-up" data-emoji="soifon-blush">«لو كانت النتائج تنقي، أنتِ أول وحدة تنجح بدون منافسة.»<img class="bubble__emoji" src="assets/emojis/soifon-blush.svg" alt="" width="44" height="44" aria-hidden="true"></blockquote>
+          <blockquote class="bubble reveal-up" data-emoji="yoruichi-cat">«كل ما أفتح الشات أتمنى أول رسالة تكون منك… لا تعلمين أحد.»<img class="bubble__emoji" src="assets/emojis/yoruichi-cat.svg" alt="" width="44" height="44" aria-hidden="true"></blockquote>
+          <blockquote class="bubble reveal-up" data-emoji="soifon-bee">«قلبك أكبر من أي درجة، وأحلى من أي يوم.»<img class="bubble__emoji" src="assets/emojis/soifon-bee.svg" alt="" width="44" height="44" aria-hidden="true"></blockquote>
+          <blockquote class="bubble reveal-up" data-emoji="soifon-blush">«فيه ناس وجودهم يكفي يعدّل المزاج… وأنتِي أولهم.»<img class="bubble__emoji" src="assets/emojis/soifon-blush.svg" alt="" width="44" height="44" aria-hidden="true"></blockquote>
+          <blockquote class="bubble bubble--red reveal-up" data-emoji="yoruichi-grin">«أبي أقول لك سر: أنتِ أحلى شي في يومي، بس لا تعلمين أحد ولا يجيك علم…»<img class="bubble__emoji" src="assets/emojis/yoruichi-grin.svg" alt="" width="44" height="44" aria-hidden="true"></blockquote>
         </div>
       </section>
 
@@ -266,6 +344,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
+  <script src="lyrics-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
